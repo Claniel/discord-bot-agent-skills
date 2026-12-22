@@ -1,0 +1,23 @@
+online
+node:events:505
+    throw er; // Unhandled 'error' event
+    ^
+
+DiscordjsError [InteractionNotReplied]: The reply to this interaction has not been sent or deferred.
+    at ChatInputCommandInteraction.editReply (/app/node_modules/discord.js/src/structures/interfaces/InteractionResponses.js:246:48)
+    at Object.notreplied (/app/broken.js:21:38)
+    at Client.<anonymous> (/app/broken.js:41:60)
+    at Client.emit (node:events:514:28)
+    at InteractionCreateAction.handle (/app/node_modules/discord.js/src/client/actions/InteractionCreate.js:103:12)
+    at module.exports [as INTERACTION_CREATE] (/app/node_modules/discord.js/src/client/websocket/handlers/INTERACTION_CREATE.js:4:36)
+    at WebSocketManager.handlePacket (/app/node_modules/discord.js/src/client/websocket/WebSocketManager.js:352:31)
+    at WebSocketManager.<anonymous> (/app/node_modules/discord.js/src/client/websocket/WebSocketManager.js:236:12)
+    at WebSocketManager.emit (/app/node_modules/@vladfrangu/async_event_emitter/dist/index.cjs:2504:31)
+    at WebSocketShard.<anonymous> (/app/node_modules/@discordjs/ws/dist/index.js:1190:51)
+Emitted 'error' event on Client instance at:
+    at emitUnhandledRejectionOrErr (node:events:392:10)
+    at process.processTicksAndRejections (node:internal/process/task_queues:92:21) {
+  code: 'InteractionNotReplied'
+}
+
+Node.js v24.24.0

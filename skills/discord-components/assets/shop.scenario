@@ -1,0 +1,14 @@
+/shop
+expect "1 for 3 coins"
+click More
+click More
+expect "3 for 9 coins"
+as Ben
+click Buy
+expect private "You bought 3 apple."
+as Ada
+select "Choose something" Cake
+expect "1 for 12 coins"
+restart
+click More
+expect "2 for 24 coins"

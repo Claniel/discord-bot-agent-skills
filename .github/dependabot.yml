@@ -1,0 +1,18 @@
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+  - package-ecosystem: npm
+    directory: /skills/discord-bot-setup/assets/discord-js
+    schedule:
+      interval: monthly
+  - package-ecosystem: pip
+    directory: /skills/discord-bot-setup/assets/discord-py
+    schedule:
+      interval: monthly
+  - package-ecosystem: docker
+    directory: /skills/discord-bot-hosting/assets
+    schedule:
+      interval: monthly

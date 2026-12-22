@@ -1,0 +1,22 @@
+{
+  "guild": {
+    "id": "900000000000000100",
+    "owner_id": "900000000000000201",
+    "roles": [
+      { "id": "900000000000000100", "name": "@everyone", "position": 0, "permissions": ["VIEW_CHANNEL", "SEND_MESSAGES"] },
+      { "id": "900000000000000401", "name": "Helper Bot", "position": 1, "permissions": ["EMBED_LINKS", "BAN_MEMBERS"] },
+      { "id": "900000000000000402", "name": "Moderator", "position": 2, "permissions": ["KICK_MEMBERS", "BAN_MEMBERS"] }
+    ]
+  },
+  "member": { "id": "900000000000000001", "roles": ["900000000000000401"] },
+  "channel": {
+    "id": "900000000000000301",
+    "type": 0,
+    "permission_overwrites": [
+      { "id": "900000000000000100", "type": 0, "allow": "0", "deny": ["SEND_MESSAGES"] },
+      { "id": "900000000000000402", "type": 0, "allow": ["SEND_MESSAGES"], "deny": "0" }
+    ]
+  },
+  "target": { "id": "900000000000000202", "roles": ["900000000000000402"] },
+  "role": "900000000000000402"
+}

@@ -1,0 +1,13 @@
+2026-01-01 12:00:00 INFO     discord.client logging in using static token
+2026-01-01 12:00:00 INFO     discord.gateway Shard ID None has connected to Gateway (Session ID: fake-0).
+2026-01-01 12:00:00 ERROR    discord.app_commands.tree Ignoring exception in command tree
+Traceback (most recent call last):
+  File "/app/site-packages/discord/app_commands/tree.py", line 1138, in wrapper
+    await self._call(interaction)
+  File "/app/site-packages/discord/app_commands/tree.py", line 1270, in _call
+    command, options = self._get_app_command_options(data)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/app/site-packages/discord/app_commands/tree.py", line 1174, in _get_app_command_options
+    raise CommandNotFound(name, parents)
+discord.app_commands.errors.CommandNotFound: Application command 'go' not found
+online

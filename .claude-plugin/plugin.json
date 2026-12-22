@@ -1,0 +1,13 @@
+{
+  "name": "discord-bot",
+  "version": "1.0.0",
+  "description": "Agent Skills for Discord bots with discord.js and discord.py: setup, slash commands, buttons, modals, Components V2, tests without a token, error fixes, permissions, voice and hosting.",
+  "author": {
+    "name": "Claniel",
+    "url": "https://github.com/Claniel"
+  },
+  "homepage": "https://claniel.github.io/discord-bot-agent-skills/",
+  "repository": "https://github.com/Claniel/discord-bot-agent-skills",
+  "license": "MIT",
+  "keywords": ["discord", "discord-bot", "discord-js", "discord-py", "slash-commands", "components-v2", "discord-api", "bot-testing", "agent-skills"]
+}

@@ -1,0 +1,24 @@
+online
+node:events:505
+    throw er; // Unhandled 'error' event
+    ^
+
+DiscordAPIError[50001]: Missing Access
+    at handleErrors (/app/node_modules/@discordjs/rest/dist/index.js:791:13)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async SequentialHandler.runRequest (/app/node_modules/@discordjs/rest/dist/index.js:1198:23)
+    at async SequentialHandler.queueRequest (/app/node_modules/@discordjs/rest/dist/index.js:1029:14)
+    at async _REST.request (/app/node_modules/@discordjs/rest/dist/index.js:1342:22)
+    at async Object.access (/app/broken.js:23:26)
+Emitted 'error' event on Client instance at:
+    at emitUnhandledRejectionOrErr (node:events:392:10)
+    at process.processTicksAndRejections (node:internal/process/task_queues:92:21) {
+  rawError: { message: 'Missing Access', code: 50001 },
+  code: 50001,
+  status: 403,
+  method: 'POST',
+  url: 'http://127.0.0.1:8787/api/v10/channels/900000000000000302/messages',
+  requestBody: { files: undefined, json: { content: 'hello staff' } }
+}
+
+Node.js v24.24.0

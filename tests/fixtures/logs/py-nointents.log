@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/app/broken.py", line 80, in <module>
+    client = discord.Client() if bug == "nointents" else Client(intents=intents)
+             ^^^^^^^^^^^^^^^^
+TypeError: Client.__init__() missing 1 required keyword-only argument: 'intents'

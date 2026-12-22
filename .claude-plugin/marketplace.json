@@ -1,0 +1,23 @@
+{
+  "name": "discord-bot-agent-skills",
+  "owner": {
+    "name": "Claniel",
+    "url": "https://github.com/Claniel"
+  },
+  "metadata": {
+    "description": "Discord bot skills for Claude Code: setup, slash commands, components, tests without a token, errors, permissions, voice, hosting.",
+    "version": "1.0.0"
+  },
+  "plugins": [
+    {
+      "name": "discord-bot",
+      "source": "./",
+      "description": "Eight tested Agent Skills for Discord bots with discord.js and discord.py, with a local fake Discord to test a bot without a token.",
+      "version": "1.0.0",
+      "category": "development",
+      "keywords": ["discord", "discord-bot", "discord-js", "discord-py", "slash-commands", "testing"],
+      "homepage": "https://claniel.github.io/discord-bot-agent-skills/",
+      "license": "MIT"
+    }
+  ]
+}

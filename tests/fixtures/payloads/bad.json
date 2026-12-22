@@ -1,0 +1,17 @@
+{
+  "nothing in it": ["message", {}, [["(top)", "empty"]]],
+  "content too long": ["message", {"content": "@2001"}, [["content", "2000"]]],
+  "embed limits": ["message", {"embeds": [{"title": "@257", "fields": [{"name": "", "value": "x"}, {"name": "x", "value": "@1025"}]}]}, [["embeds[0].title", "256"], ["embeds[0].fields[0].name", "required"], ["embeds[0].fields[1].value", "1024"]]],
+  "all embeds together": ["message", {"embeds": [{"description": "@4000"}, {"description": "@2001"}]}, [["embeds", "6000"]]],
+  "same custom_id": ["message", {"content": "x", "components": [{"type": 1, "components": [{"type": 2, "style": 1, "label": "A", "custom_id": "a"}, {"type": 2, "style": 1, "label": "B", "custom_id": "a"}]}]}, [["components[0].components[1].custom_id", "duplicated"]]],
+  "six buttons in a row": ["message", {"content": "x", "components": [{"type": 1, "components": [{"type": 2, "style": 1, "label": "1", "custom_id": "1"}, {"type": 2, "style": 1, "label": "2", "custom_id": "2"}, {"type": 2, "style": 1, "label": "3", "custom_id": "3"}, {"type": 2, "style": 1, "label": "4", "custom_id": "4"}, {"type": 2, "style": 1, "label": "5", "custom_id": "5"}, {"type": 2, "style": 1, "label": "6", "custom_id": "6"}]}]}, [["components[0].components", "5"]]],
+  "button without label": ["message", {"content": "x", "components": [{"type": 1, "components": [{"type": 2, "style": 1, "custom_id": "a"}]}]}, [["components[0].components[0]", "label"]]],
+  "link button with custom_id": ["message", {"content": "x", "components": [{"type": 1, "components": [{"type": 2, "style": 5, "label": "A", "custom_id": "a"}]}]}, [["components[0].components[0].url", "required"], ["components[0].components[0].custom_id", "link button"]]],
+  "v2 parts without the flag": ["message", {"content": "x", "components": [{"type": 10, "content": "x"}]}, [["components[0].type", "flag"]]],
+  "content next to v2": ["message", {"flags": 32768, "content": "x", "components": [{"type": 10, "content": "x"}]}, [["content", "V2"]]],
+  "wrong shape": ["message", {"content": 5, "embeds": {"title": "x"}}, [["content", "string"], ["embeds", "list"]]],
+  "modal title and button": ["modal", {"title": "@46", "custom_id": "m", "components": [{"type": 1, "components": [{"type": 2, "style": 1, "label": "A", "custom_id": "a"}]}]}, [["title", "45"], ["components[0].components[0].type", "Button"]]],
+  "command name": ["commands", [{"name": "Ban User", "description": "x"}], [["[0].name", "not a valid name"]]],
+  "required after optional": ["commands", [{"name": "a", "description": "x", "options": [{"type": 3, "name": "b", "description": "x"}, {"type": 3, "name": "c", "description": "x", "required": true}]}], [["[0].options[1]", "required"]]],
+  "choices and autocomplete": ["commands", [{"name": "a", "description": "x", "options": [{"type": 3, "name": "b", "description": "x", "autocomplete": true, "choices": [{"name": "x", "value": "x"}]}]}], [["[0].options[0].autocomplete", "not both"]]]
+}

@@ -1,0 +1,30 @@
+2026-01-01 12:00:00 INFO     discord.client logging in using static token
+2026-01-01 12:00:00 INFO     discord.gateway Shard ID None has connected to Gateway (Session ID: fake-0).
+2026-01-01 12:00:00 ERROR    discord.app_commands.tree Ignoring exception in command 'go'
+Traceback (most recent call last):
+  File "/app/site-packages/discord/app_commands/commands.py", line 859, in _do_call
+    return await self._callback(interaction, **params)  # type: ignore
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/app/broken.py", line 71, in go
+    await globals()[bug](interaction)
+  File "/app/broken.py", line 30, in notreplied
+    await i.edit_original_response(content="nothing to edit")
+  File "/app/site-packages/discord/interactions.py", line 603, in edit_original_response
+    data = await adapter.edit_original_interaction_response(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/app/site-packages/discord/webhook/async_.py", line 224, in request
+    raise NotFound(response, data)
+discord.errors.NotFound: 404 Not Found (error code: 10015): Unknown Webhook
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/app/site-packages/discord/app_commands/tree.py", line 1302, in _call
+    await command._invoke_with_namespace(interaction, namespace)
+  File "/app/site-packages/discord/app_commands/commands.py", line 884, in _invoke_with_namespace
+    return await self._do_call(interaction, transformed_values)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/app/site-packages/discord/app_commands/commands.py", line 877, in _do_call
+    raise CommandInvokeError(self, e) from e
+discord.app_commands.errors.CommandInvokeError: Command 'go' raised an exception: NotFound: 404 Not Found (error code: 10015): Unknown Webhook
+online

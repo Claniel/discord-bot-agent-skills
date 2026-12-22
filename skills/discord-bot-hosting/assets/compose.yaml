@@ -1,0 +1,17 @@
+# docker compose up -d --build
+services:
+  bot:
+    build: .
+    env_file: .env
+    init: true                # passes stop signals on and cleans up child processes
+    restart: unless-stopped
+    stop_grace_period: 15s
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 512m
+    logging:
+      driver: json-file
+      options: { max-size: 10m, max-file: "3" }
+    # A bot only connects outwards, so it needs no "ports".

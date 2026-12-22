@@ -1,0 +1,40 @@
+name: Bug report
+description: A skill gave wrong advice, a script failed, or a test broke
+labels: [bug]
+body:
+  - type: dropdown
+    id: skill
+    attributes:
+      label: Skill
+      options:
+        - discord-bot-setup
+        - discord-slash-commands
+        - discord-components
+        - discord-bot-testing
+        - discord-error-doctor
+        - discord-permissions
+        - discord-voice
+        - discord-bot-hosting
+        - other
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: Library and version, Node.js or Python version, and the agent tool you use
+      placeholder: discord.js 14.28.1, Node.js 24, Claude Code
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened and what you expected
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Script output or log excerpt
+      description: Remove tokens, names and ids first. A token that was posted has to be reset.
+      render: text

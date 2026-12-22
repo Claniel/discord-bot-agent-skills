@@ -1,0 +1,14 @@
+# KevinNovak/Discord-Bot-TypeScript-Template
+/test
+expect private "Test command works!"
+/help option:Commands
+expect private "To see the available commands"
+/info option:About
+expect private "About"
+/dev command:info
+expect private "Developer"
+menu user "View Date Joined" Ben
+expect private "joined on"
+say "a message"
+menu message "View Date Sent"
+expect private "This message was sent on"

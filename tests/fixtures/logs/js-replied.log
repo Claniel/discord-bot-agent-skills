@@ -1,0 +1,16 @@
+online
+node:events:505
+    throw er; // Unhandled 'error' event
+    ^
+
+DiscordjsError [InteractionAlreadyReplied]: The reply to this interaction has already been sent or deferred.
+    at ChatInputCommandInteraction.reply (/app/node_modules/discord.js/src/structures/interfaces/InteractionResponses.js:162:46)
+    at Object.replied (/app/broken.js:20:59)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+Emitted 'error' event on Client instance at:
+    at emitUnhandledRejectionOrErr (node:events:392:10)
+    at process.processTicksAndRejections (node:internal/process/task_queues:92:21) {
+  code: 'InteractionAlreadyReplied'
+}
+
+Node.js v24.24.0

@@ -1,0 +1,34 @@
+2026-01-01 12:00:00 INFO     discord.client logging in using static token
+2026-01-01 12:00:00 INFO     discord.gateway Shard ID None has connected to Gateway (Session ID: fake-0).
+2026-01-01 12:00:00 ERROR    discord.app_commands.tree Ignoring exception in command 'go'
+Traceback (most recent call last):
+  File "/app/site-packages/discord/app_commands/commands.py", line 859, in _do_call
+    return await self._callback(interaction, **params)  # type: ignore
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/app/broken.py", line 71, in go
+    await globals()[bug](interaction)
+  File "/app/broken.py", line 44, in body
+    await i.response.send_message(embed=embed)
+  File "/app/site-packages/discord/interactions.py", line 1085, in send_message
+    data = await adapter.create_interaction_response(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/app/site-packages/discord/webhook/async_.py", line 226, in request
+    raise HTTPException(response, data)
+discord.errors.HTTPException: 400 Bad Request (error code: 50035): Invalid Form Body
+In data.embeds.0.title: Must be 256 or fewer in length, has 300
+In data.embeds.0.fields.0.name: This field is required
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/app/site-packages/discord/app_commands/tree.py", line 1302, in _call
+    await command._invoke_with_namespace(interaction, namespace)
+  File "/app/site-packages/discord/app_commands/commands.py", line 884, in _invoke_with_namespace
+    return await self._do_call(interaction, transformed_values)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/app/site-packages/discord/app_commands/commands.py", line 877, in _do_call
+    raise CommandInvokeError(self, e) from e
+discord.app_commands.errors.CommandInvokeError: Command 'go' raised an exception: HTTPException: 400 Bad Request (error code: 50035): Invalid Form Body
+In data.embeds.0.title: Must be 256 or fewer in length, has 300
+In data.embeds.0.fields.0.name: This field is required
+online

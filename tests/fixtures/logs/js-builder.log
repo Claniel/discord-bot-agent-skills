@@ -1,0 +1,54 @@
+online
+node:events:505
+    throw er; // Unhandled 'error' event
+    ^
+
+CombinedError: Received one or more errors
+    at _UnionValidator.handle (/app/node_modules/@sapphire/shapeshift/dist/cjs/index.cjs:1965:23)
+    at _UnionValidator.parse (/app/node_modules/@sapphire/shapeshift/dist/cjs/index.cjs:972:90)
+    at EmbedBuilder.setTitle (/app/node_modules/@discordjs/builders/dist/index.js:390:20)
+    at Object.builder (/app/broken.js:29:71)
+    at Client.<anonymous> (/app/broken.js:41:60)
+    at Client.emit (node:events:514:28)
+    at InteractionCreateAction.handle (/app/node_modules/discord.js/src/client/actions/InteractionCreate.js:103:12)
+    at module.exports [as INTERACTION_CREATE] (/app/node_modules/discord.js/src/client/websocket/handlers/INTERACTION_CREATE.js:4:36)
+    at WebSocketManager.handlePacket (/app/node_modules/discord.js/src/client/websocket/WebSocketManager.js:352:31)
+    at WebSocketManager.<anonymous> (/app/node_modules/discord.js/src/client/websocket/WebSocketManager.js:236:12)
+Emitted 'error' event on Client instance at:
+    at emitUnhandledRejectionOrErr (node:events:392:10)
+    at process.processTicksAndRejections (node:internal/process/task_queues:92:21) {
+  errors: [
+    ExpectedValidationError: Expected values to be equals
+        at _LiteralValidator.handle (/app/node_modules/@sapphire/shapeshift/dist/cjs/index.cjs:1548:7)
+        at _LiteralValidator.run (/app/node_modules/@sapphire/shapeshift/dist/cjs/index.cjs:958:23)
+        at _UnionValidator.handle (/app/node_modules/@sapphire/shapeshift/dist/cjs/index.cjs:1960:32)
+        at _UnionValidator.parse (/app/node_modules/@sapphire/shapeshift/dist/cjs/index.cjs:972:90)
+        at EmbedBuilder.setTitle (/app/node_modules/@discordjs/builders/dist/index.js:390:20)
+        at Object.builder (/app/broken.js:29:71)
+        at Client.<anonymous> (/app/broken.js:41:60)
+        at Client.emit (node:events:514:28)
+        at InteractionCreateAction.handle (/app/node_modules/discord.js/src/client/actions/InteractionCreate.js:103:12)
+        at module.exports [as INTERACTION_CREATE] (/app/node_modules/discord.js/src/client/websocket/handlers/INTERACTION_CREATE.js:4:36) {
+      validator: 's.literal(V)',
+      given: 'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx',
+      expected: null
+    },
+    ExpectedConstraintError: Invalid string length
+        at Object.run (/app/node_modules/@sapphire/shapeshift/dist/cjs/index.cjs:2422:79)
+        at _StringValidator.run (/app/node_modules/@sapphire/shapeshift/dist/cjs/index.cjs:962:27)
+        at _UnionValidator.handle (/app/node_modules/@sapphire/shapeshift/dist/cjs/index.cjs:1960:32)
+        at _UnionValidator.parse (/app/node_modules/@sapphire/shapeshift/dist/cjs/index.cjs:972:90)
+        at EmbedBuilder.setTitle (/app/node_modules/@discordjs/builders/dist/index.js:390:20)
+        at Object.builder (/app/broken.js:29:71)
+        at Client.<anonymous> (/app/broken.js:41:60)
+        at Client.emit (node:events:514:28)
+        at InteractionCreateAction.handle (/app/node_modules/discord.js/src/client/actions/InteractionCreate.js:103:12)
+        at module.exports [as INTERACTION_CREATE] (/app/node_modules/discord.js/src/client/websocket/handlers/INTERACTION_CREATE.js:4:36) {
+      constraint: 's.string().lengthLessThanOrEqual()',
+      given: 'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx',
+      expected: 'expected.length <= 256'
+    }
+  ]
+}
+
+Node.js v24.24.0

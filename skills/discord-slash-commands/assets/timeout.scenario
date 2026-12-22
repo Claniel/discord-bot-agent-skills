@@ -1,0 +1,6 @@
+# needs: --bot-permissions MODERATE_MEMBERS
+/timeout member:Ben minutes:"1 hour" reason:"too loud"
+expect action "timed out Ben"
+expect "cannot write for 60 minutes"
+/timeout member:Ada minutes:"10 minutes"
+expect private "You cannot time out yourself"

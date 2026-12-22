@@ -1,0 +1,48 @@
+online
+node:events:505
+    throw er; // Unhandled 'error' event
+    ^
+
+DiscordAPIError[50006]: Cannot send an empty message
+    at handleErrors (/app/node_modules/@discordjs/rest/dist/index.js:791:13)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async BurstHandler.runRequest (/app/node_modules/@discordjs/rest/dist/index.js:898:23)
+    at async _REST.request (/app/node_modules/@discordjs/rest/dist/index.js:1342:22)
+    at async ChatInputCommandInteraction.reply (/app/node_modules/discord.js/src/structures/interfaces/InteractionResponses.js:193:22)
+    at async Object.empty (/app/broken.js:34:25)
+Emitted 'error' event on Client instance at:
+    at emitUnhandledRejectionOrErr (node:events:392:10)
+    at process.processTicksAndRejections (node:internal/process/task_queues:92:21) {
+  rawError: { message: 'Cannot send an empty message', code: 50006 },
+  code: 50006,
+  status: 400,
+  method: 'POST',
+  url: 'http://127.0.0.1:8787/api/v10/interactions/900000000000000999/fake-interaction-1/callback?with_response=false',
+  requestBody: {
+    files: [],
+    json: {
+      type: 4,
+      data: {
+        content: '',
+        tts: false,
+        nonce: undefined,
+        enforce_nonce: false,
+        embeds: undefined,
+        components: undefined,
+        username: undefined,
+        avatar_url: undefined,
+        allowed_mentions: undefined,
+        flags: undefined,
+        message_reference: undefined,
+        attachments: undefined,
+        sticker_ids: undefined,
+        thread_name: undefined,
+        applied_tags: undefined,
+        poll: undefined,
+        shared_client_theme: undefined
+      }
+    }
+  }
+}
+
+Node.js v24.24.0

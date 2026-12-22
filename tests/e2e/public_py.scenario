@@ -1,0 +1,28 @@
+# kkrypt0nn/Python-Discord-Bot-Template: the owner registers the commands with a chat message
+say "@bot sync global"
+expect "globally synchronized"
+/ping
+expect "Pong!"
+/help
+expect "Help"
+/serverinfo
+expect "Test Server"
+/coinflip
+expect "What is your bet?"
+# this version edits the message but never answers the click, so the user also gets "This interaction failed"
+click Heads
+expect no-answer
+expect "You guessed"
+/rps
+select "Choose..." Rock
+expect "You've chosen rock"
+/8ball question:"Will it work?"
+/feedback
+expect form "Feeedback"
+submit "What do you think about this bot?"="Very good"
+expect "owners have been notified"
+/kick user:Ben reason:"test"
+expect "was kicked"
+expect action "kicked Ben"
+say "@bot ping"
+expect "Pong!"

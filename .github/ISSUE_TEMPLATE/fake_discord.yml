@@ -1,0 +1,21 @@
+name: The fake Discord differs from the real one
+description: A route is missing, or it answers in another way than Discord
+labels: [fake-discord]
+body:
+  - type: input
+    id: route
+    attributes:
+      label: Route or event
+      placeholder: "PATCH /channels/{channel.id}"
+    validations:
+      required: true
+  - type: textarea
+    id: difference
+    attributes:
+      label: What the fake does, and what Discord does
+    validations:
+      required: true
+  - type: input
+    id: docs
+    attributes:
+      label: Link to the official docs

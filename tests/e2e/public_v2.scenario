@@ -1,0 +1,16 @@
+# ZarScape/discord.js-v14-v2-template
+/ping
+expect "Pong"
+/v2-components
+expect "This is a TextDisplay component"
+/menu type:Role
+expect "You selected **role**"
+/section-and-thumbnail
+/media-gallery
+/file-component
+expect ".json"
+/separator
+/text-display
+/button-1
+/button-2
+/button-3

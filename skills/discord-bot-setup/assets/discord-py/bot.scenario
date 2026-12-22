@@ -1,0 +1,19 @@
+# Played by the discord-bot-testing skill, no token needed:
+#   python3 fake_discord.py run --before "python3 bot.py deploy" --scenario bot.scenario -- python3 bot.py
+/ping
+expect "Pong!"
+click Again
+expect "Pong number 2!"
+restart
+click Again
+expect "Pong number 3!"
+/feedback
+expect form "Your feedback"
+submit topic=Idea message="More cats please"
+expect private "Thank you! Saved as idea."
+type /docs page:perm
+expect choices "Permissions"
+/docs page:Permissions
+expect "topics/permissions"
+/docs page:nonsense
+expect "I do not know that page."

@@ -1,0 +1,33 @@
+# /etc/systemd/system/discord-bot.service
+#   sudo useradd --system --home-dir /srv/discord-bot --shell /usr/sbin/nologin discord-bot
+#   sudo install -m 600 -o root .env /etc/discord-bot.env
+#   sudo systemctl daemon-reload && sudo systemctl enable --now discord-bot
+#   journalctl -u discord-bot -f
+[Unit]
+Description=Discord bot
+Wants=network-online.target
+After=network-online.target
+# Give up after 5 failed starts in 10 minutes. A wrong token must not restart for ever:
+# Discord resets the token after 1000 logins in 24 hours.
+StartLimitIntervalSec=600
+StartLimitBurst=5
+
+[Service]
+User=discord-bot
+WorkingDirectory=/srv/discord-bot
+EnvironmentFile=/etc/discord-bot.env
+ExecStart=/usr/bin/node src/index.js
+# discord.py: ExecStart=/srv/discord-bot/.venv/bin/python bot.py
+Restart=on-failure
+RestartSec=10
+TimeoutStopSec=15
+
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+# Folder the bot may write to, /var/lib/discord-bot:
+StateDirectory=discord-bot
+
+[Install]
+WantedBy=multi-user.target

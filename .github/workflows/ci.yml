@@ -1,0 +1,229 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: "23 5 * * 2"   # weekly: new library versions and changes in the Discord docs
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  FAKE: python3 skills/discord-bot-testing/scripts/fake_discord.py run
+
+jobs:
+  lint-and-unit:
+    name: Lint and unit tests (Python ${{ matrix.python }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { python: "3.9", os: ubuntu-24.04 }     # oldest supported
+          - { python: "3.13", os: ubuntu-latest }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Lint every SKILL.md (frontmatter, limits, links, dashes, manifests)
+        run: python3 tools/lint_skills.py
+      - name: The copies of the shared scripts are up to date
+        run: python3 tools/sync_shared.py --check
+      - name: Unit tests (standard library only)
+        run: python3 -m unittest discover -s tests/unit -v
+      - name: Validator on a good and a bad payload from the command line
+        run: |
+          check="python3 skills/discord-components/scripts/check_payload.py"
+          echo '{"content": "Hello", "components": [{"type": 1, "components": [{"type": 2, "style": 1, "label": "Hi", "custom_id": "hi"}]}]}' | $check auto -
+          if echo '{"embeds": [{"title": ""}], "components": [{"type": 10, "content": "x"}]}' | $check auto -; then exit 1; fi
+      - name: Shell scripts parse
+        run: for f in $(git ls-files '*.sh'); do bash -n "$f"; done
+
+  official-docs:
+    name: Data files match the official Discord docs
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Same as the docs version they were made from
+        run: python3 tools/refresh_data.py --check --pinned
+      - name: Same as the docs of today
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        run: python3 tools/refresh_data.py --check
+
+  templates:
+    name: Real bots, ${{ matrix.os }}, Node.js ${{ matrix.node }}, Python ${{ matrix.python }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest, node: "24", python: "3.13" }
+          - { os: ubuntu-24.04, node: "22", python: "3.10" }
+          - { os: macos-latest, node: "24", python: "3.13" }
+          - { os: windows-latest, node: "24", python: "3.13" }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ matrix.node }}
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Install both templates like the setup skill says
+        run: |
+          cp -r skills/discord-bot-setup/assets/discord-js js && cp -r skills/discord-bot-setup/assets/discord-py py
+          (cd js && npm install --no-audit --no-fund)
+          python3 -m pip install -q -r py/requirements.txt
+      - name: discord.js, slash command, button, select, modal, autocomplete, restart
+        run: bash tests/e2e/templates.sh js js
+      - name: discord.py, slash command, button, select, modal, autocomplete, restart
+        run: bash tests/e2e/templates.sh py py
+
+  libraries:
+    name: Feature and broken bots with ${{ matrix.lang }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { lang: js, bot: node features.js }
+          - { lang: py, bot: python3 features.py }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: |
+          npm install --no-audit --no-fund --no-save --prefix tests discord.js@14
+          python3 -m pip install -q "discord.py[speed]>=2.7"     # with aiodns and orjson, the templates run without them
+      - name: 31 user actions with every kind of option, component and moderation call
+        run: $FAKE --cwd tests/bots --bot-permissions MODERATE_MEMBERS,MANAGE_ROLES,KICK_MEMBERS,MANAGE_MESSAGES --scenario tests/e2e/features.scenario -- ${{ matrix.bot }}
+      - name: TypeScript bot, with Node.js alone and with tsx
+        if: matrix.lang == 'js'
+        run: |
+          for start in "node" "npx -y tsx"; do
+            $FAKE --cwd tests/bots --do "/hello name:Mia" --do 'expect "Hello Mia"' --do "click Wave" --do 'expect "Ada waves"' -- $start typed.ts
+          done
+      - name: The real Discord is blocked for aiohttp with aiodns too
+        if: matrix.lang == 'py'
+        run: |
+          python3 -c "import aiodns"
+          export FAKE_DISCORD_API=http://127.0.0.1:1/api FAKE_DISCORD_GATEWAY=ws://127.0.0.1:1 PYTHONPATH=skills/discord-bot-testing/scripts/fakediscord/shim
+          python3 tests/bots/outside.py
+      - name: Broken bots, the error doctor has to name each mistake from the log
+        run: python3 tests/e2e/broken_bots.py ${{ matrix.lang }}
+      - name: The story of the README picture
+        if: matrix.lang == 'js'
+        run: NODE_PATH=$PWD/tests/node_modules bash tests/e2e/readme_demo.sh
+      - name: Permission calculator against both libraries on random servers
+        if: matrix.lang == 'js'
+        run: NODE_PATH=$PWD/tests/node_modules python3 tests/e2e/crosscheck_permissions.py
+
+  public-bots:
+    name: Unchanged public template (${{ matrix.bot }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        bot: [py, v2, ts]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: mkdir "$RUNNER_TEMP/work" && bash tests/e2e/public_bots.sh ${{ matrix.bot }} "$RUNNER_TEMP/work"
+
+  voice:
+    name: Voice versions and audio path
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: |
+          sudo apt-get update -q && sudo apt-get install -yq ffmpeg libopus0
+          cp -r skills/discord-bot-setup/assets/discord-js js && cp -r skills/discord-bot-setup/assets/discord-py py
+          (cd js && npm install --no-audit --no-fund @discordjs/voice)
+          sed -i 's/^discord.py/discord.py[voice]/' py/requirements.txt && python3 -m pip install -q -r py/requirements.txt
+      - run: bash tests/e2e/voice.sh js js
+      - run: bash tests/e2e/voice.sh py py
+
+  hosting:
+    name: Docker images, compose, systemd unit, sharding
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: python3 -m pip install -q -r skills/discord-bot-setup/assets/discord-py/requirements.txt
+      - run: mkdir "$RUNNER_TEMP/work" && bash tests/e2e/hosting.sh "$RUNNER_TEMP/work"
+
+  install:
+    name: Install with Claude Code, skills CLI and Gemini CLI
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+      - name: Claude Code plugin marketplace
+        run: |
+          npm install -g @anthropic-ai/claude-code
+          claude plugin validate .
+          export HOME="$RUNNER_TEMP/claude-home" && mkdir -p "$HOME"
+          claude plugin marketplace add "$GITHUB_WORKSPACE"
+          claude plugin install discord-bot@discord-bot-agent-skills
+          claude plugin list | tee plugins.txt
+          grep -q "discord-bot@discord-bot-agent-skills" plugins.txt
+          test "$(find "$HOME/.claude/plugins/cache/discord-bot-agent-skills" -name SKILL.md | wc -l)" -eq 8
+      - name: skills CLI (Codex, Cursor, Gemini CLI, Antigravity CLI, Claude Code)
+        run: |
+          mkdir -p "$RUNNER_TEMP/project" && cd "$RUNNER_TEMP/project"
+          npx -y skills add "$GITHUB_WORKSPACE" --list | tee list.txt
+          for s in $(ls "$GITHUB_WORKSPACE/skills"); do grep -q "$s" list.txt; done
+          npx -y skills add "$GITHUB_WORKSPACE" --skill '*' -a codex cursor gemini-cli antigravity-cli claude-code -y
+          test "$(ls .agents/skills/*/SKILL.md | wc -l)" -eq 8
+          test "$(ls .claude/skills/*/SKILL.md | wc -l)" -eq 8
+      - name: The installed copy of the fake Discord works
+        run: |
+          cd "$RUNNER_TEMP/project"
+          python3 .agents/skills/discord-bot-testing/scripts/fake_discord.py run --do "/echo text:hello" --do 'expect "echo hello"' -- python3 "$GITHUB_WORKSPACE/tests/bots/mini.py"
+      - name: Gemini CLI skills install
+        run: |
+          export HOME="$RUNNER_TEMP/gemini-home" && mkdir -p "$HOME"
+          npx -y @google/gemini-cli skills install "$GITHUB_WORKSPACE" --path skills --consent
+          npx -y @google/gemini-cli skills list | tee gemini.txt
+          grep -q "discord-bot-testing" gemini.txt

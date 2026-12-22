@@ -1,0 +1,68 @@
+# Both feature bots (tests/bots/features.js and features.py) have to pass this file.
+wait 0.5
+/options text:hello number:3 flag:true color:Blue
+expect "text=hello number=3 flag=true color=b"
+/options text:hi
+expect "text=hi number=null flag=null color=null"
+/things user:Ben channel:#general role:Admin file:cat.png
+expect "Ben general Admin cat.png"
+/config show
+expect "config is empty"
+/config log set channel:general
+expect "log goes to general"
+/selects
+expect "choose"
+select User Ben
+expect "user Ben"
+select roles Member
+expect "role Member"
+select Channel general
+expect "channel general"
+select Pet Cat Dog
+expect "pets c+d"
+/v2
+expect "One apple"
+click Buy
+expect "bought"
+/form
+expect form "Sign up"
+submit name=Mia team=Blue friend=Ben rules=yes picture=a.png
+expect "Mia in b with Ben, rules true, files 1"
+/form
+submit name=Tom team=r
+expect "Tom in r with nobody, rules false, files 0"
+/embed
+expect "Report"
+expect "report.txt"
+/follow
+expect private "done"
+expect private "working, finished"
+expect not public "done"
+/send
+expect "hello channel"
+expect "copy of sending"
+expect action "reacted with"
+expect action "started the thread 'Talk'"
+menu user "Who is this" Ben
+expect "That is Ben"
+say "four"
+menu message "Count letters"
+expect "4 letters"
+say "!ping"
+expect "pong"
+react 🎉
+expect "Ada likes it 🎉"
+join Zoe
+expect "Welcome Zoe"
+/mod do:timeout user:Ben
+expect "timeout done"
+expect action "timed out Ben"
+/mod do:role user:Zoe
+expect "role done"
+/mod do:admin user:Ben
+expect error "50013"
+expect "cannot do that: 50013"
+/mod do:kick user:Ada
+expect error "server owner"
+/mod do:kick user:Zoe
+expect action "kicked Zoe"

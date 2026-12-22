@@ -1,0 +1,19 @@
+/app/node_modules/discord.js/src/client/Client.js:542
+      throw new DiscordjsTypeError(ErrorCodes.ClientMissingIntents);
+      ^
+
+DiscordjsTypeError [ClientMissingIntents]: Valid intents must be provided for the Client.
+    at Client._validateOptions (/app/node_modules/discord.js/src/client/Client.js:542:13)
+    at new Client (/app/node_modules/discord.js/src/client/Client.js:81:10)
+    at Object.<anonymous> (/app/broken.js:39:16)
+    at Module._compile (node:internal/modules/cjs/loader:1941:14)
+    at Object..js (node:internal/modules/cjs/loader:2072:10)
+    at Module.load (node:internal/modules/cjs/loader:1663:32)
+    at Module.<anonymous> (node:internal/modules/cjs/loader:1453:12)
+    at Module._load (/skills/skills/discord-bot-testing/scripts/fakediscord/shim/fake-discord.cjs:24:25)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5) {
+  code: 'ClientMissingIntents'
+}
+
+Node.js v24.24.0

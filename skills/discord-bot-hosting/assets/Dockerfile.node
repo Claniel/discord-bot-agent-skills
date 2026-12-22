@@ -1,0 +1,10 @@
+# discord.js bot. Copy to your project as "Dockerfile", keep .env out of the image with .dockerignore.
+FROM node:24-slim
+ENV NODE_ENV=production
+WORKDIR /app
+COPY package.json package-lock.json* ./
+RUN if [ -f package-lock.json ]; then npm ci --omit=dev; else npm install --omit=dev; fi
+COPY . .
+USER node
+# Not "npm start": npm does not pass the stop signal on, the bot would be killed after 10 seconds.
+CMD ["node", "src/index.js"]

@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Speech bubble with a slash and a check mark">
+<path d="M14 5h36a9 9 0 0 1 9 9v25a9 9 0 0 1-9 9H30L16 60V48h-2a9 9 0 0 1-9-9V14a9 9 0 0 1 9-9z" fill="#f7a928"/>
+<path d="M27 14 17 39" stroke="#10343a" stroke-width="6.5" stroke-linecap="round" fill="none"/>
+<path d="m31 29 6.5 7L49 20" stroke="#10343a" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+</svg>

@@ -1,0 +1,907 @@
+{
+ "advice": [
+  {
+   "id": "unknown-interaction",
+   "title": "The answer came too late, or somebody else answered",
+   "codes": [
+    10062
+   ],
+   "cause": "An interaction must get its first answer within 3 seconds. After that its token is gone. The usual reasons are slow work before the reply, a second copy of the bot that is still running, or a blocked event loop.",
+   "fix": [
+    "Defer first, then do the slow work: discord.js `await interaction.deferReply()` then `editReply()`, discord.py `await interaction.response.defer()` then `edit_original_response()`.",
+    "Stop every other copy of the bot (old terminal, old container, a second host) that uses the same token.",
+    "Do not block the event loop: use async libraries, not `time.sleep` or `requests` in discord.py, not `...Sync` calls in Node.",
+    "Autocomplete cannot be deferred, it has to answer from memory or a cache."
+   ],
+   "skill": "discord-slash-commands"
+  },
+  {
+   "id": "already-acknowledged",
+   "title": "The interaction was answered twice",
+   "codes": [
+    40060
+   ],
+   "match": [
+    "InteractionAlreadyReplied",
+    "\\bInteractionResponded\\b",
+    "This interaction has already been responded to before"
+   ],
+   "cause": "Every interaction takes one first answer. A second reply, defer or modal for the same interaction is refused.",
+   "fix": [
+    "After the first answer use a follow up (`followUp`, `followup.send`) or edit it (`editReply`, `edit_original_response`).",
+    "Check that one handler answers, not two (a collector and a global handler both reply to the same button).",
+    "Check that only one copy of the bot is running.",
+    "In an error handler look first: discord.js `interaction.replied || interaction.deferred`, discord.py `interaction.response.is_done()`."
+   ],
+   "skill": "discord-slash-commands"
+  },
+  {
+   "id": "not-replied",
+   "title": "Editing or following up before the first answer",
+   "codes": [
+    10015
+   ],
+   "match": [
+    "InteractionNotReplied"
+   ],
+   "cause": "The code edits a reply, or sends a follow up, for an interaction that has no first answer yet.",
+   "fix": [
+    "Reply or defer first, and `await` it before you edit.",
+    "If the first reply is inside an `if`, make sure every path answers."
+   ],
+   "skill": "discord-slash-commands"
+  },
+  {
+   "id": "missing-permissions",
+   "title": "The bot's role does not allow this",
+   "codes": [
+    50013
+   ],
+   "cause": "Discord checked the bot's own permissions, not those of the user who ran the command. Either no role of the bot has the permission, a channel overwrite takes it away, or the role order is wrong: the bot can only act on members and roles below its own highest role, even with ADMINISTRATOR.",
+   "fix": [
+    "Find out which permission the call needs, then ask the calculator: `permissions.py why situation.json BAN_MEMBERS`.",
+    "For ban, kick, timeout, nickname and roles check the order: `permissions.py can situation.json ban`, then drag the bot's role above the target in Server Settings > Roles.",
+    "Nobody can change the server owner, and nobody can give out a role that belongs to another bot or integration."
+   ],
+   "skill": "discord-permissions"
+  },
+  {
+   "id": "missing-access",
+   "title": "The bot cannot see this channel or server",
+   "codes": [
+    50001
+   ],
+   "cause": "Before Discord checks an action it checks if the bot can see the place. The bot lacks VIEW_CHANNEL there, is not in the server, or is not in the private thread. When registering commands it means the bot is not in that server or was invited without the `applications.commands` scope.",
+   "fix": [
+    "Give the bot's role View Channel in this channel or its category.",
+    "For slash commands: check the server id, and invite the bot again with a link from `permissions.py invite`."
+   ],
+   "skill": "discord-permissions"
+  },
+  {
+   "id": "invalid-form-body",
+   "title": "Discord refused the content of the request",
+   "codes": [
+    50035
+   ],
+   "cause": "A field is missing, too long, or of the wrong kind. The lines under the error name the exact field, for example `data.embeds[0].title`.",
+   "fix": [
+    "Read the field names in the error, they are exact.",
+    "Check the payload before sending it: `check_payload.py message payload.json` lists every broken limit at once.",
+    "Common ones: more than 25 options, more than 5 buttons in a row, two components with the same custom_id, an empty embed field, an id that is not a number."
+   ],
+   "skill": "discord-components"
+  },
+  {
+   "id": "empty-message",
+   "title": "The message has nothing in it",
+   "codes": [
+    50006
+   ],
+   "cause": "A message needs content, an embed, a file, a sticker, a poll or Components V2. Often a variable was empty, or the message content is empty because the MESSAGE_CONTENT intent is missing.",
+   "fix": [
+    "Log what you send just before the call.",
+    "If you echo what users wrote, turn on the Message Content intent in the Developer Portal and in the code."
+   ],
+   "skill": "discord-components"
+  },
+  {
+   "id": "dm-closed",
+   "title": "The user does not accept messages from this bot",
+   "codes": [
+    50007,
+    50278
+   ],
+   "cause": "The user has turned off direct messages from server members, blocked the bot, or shares no server with it. The bot cannot change that.",
+   "fix": [
+    "Catch this error and carry on, for example answer in the channel with an ephemeral message.",
+    "Do not try again in a loop. Mass direct messages can get the bot flagged as spam."
+   ],
+   "skill": "discord-slash-commands"
+  },
+  {
+   "id": "unknown-message",
+   "title": "The message is gone",
+   "codes": [
+    10008
+   ],
+   "cause": "It was deleted, it is in another channel, or it was ephemeral. Ephemeral messages can only be changed through the interaction that sent them.",
+   "fix": [
+    "Catch the error if a user or another bot may delete the message first.",
+    "Edit ephemeral messages with `editReply` / `edit_original_response`, not through the channel."
+   ],
+   "skill": "discord-slash-commands"
+  },
+  {
+   "id": "unknown-resource",
+   "title": "The id does not belong to anything the bot can find",
+   "codes": [
+    10003,
+    10004,
+    10007,
+    10011,
+    10013,
+    10014
+   ],
+   "cause": "The channel, server, member, user, role or emoji does not exist any more, or the id is of a different kind (a channel id used as a server id).",
+   "fix": [
+    "Copy the id again with Developer Mode on (right click > Copy ID).",
+    "Keep ids as strings in JavaScript. A number loses the last digits: 123456789012345678 becomes 123456789012345680.",
+    "For members: the user may have left the server."
+   ],
+   "skill": "discord-bot-setup"
+  },
+  {
+   "id": "unknown-command",
+   "title": "The command id does not exist any more",
+   "codes": [
+    10063
+   ],
+   "cause": "The command was deleted or registered again with another id, or in another place (server instead of global).",
+   "fix": [
+    "Fetch the list of commands first and take the id from there.",
+    "Register all commands with one PUT, then you need no single ids."
+   ],
+   "skill": "discord-slash-commands"
+  },
+  {
+   "id": "command-limit",
+   "title": "Too many commands, or too many new ones today",
+   "codes": [
+    30032,
+    30034
+   ],
+   "match": [
+    "\\bCommandLimitReached\\b"
+   ],
+   "cause": "A bot can have 100 slash commands plus 15 user and 15 message commands, and can create 200 per day and server.",
+   "fix": [
+    "Do not register commands every time the bot starts. Use a separate deploy step.",
+    "Use one PUT for the whole list, unchanged commands do not count as new.",
+    "Group related commands as subcommands."
+   ],
+   "skill": "discord-slash-commands"
+  },
+  {
+   "id": "too-large",
+   "title": "The upload is too big",
+   "codes": [
+    40005,
+    50045
+   ],
+   "cause": "The file, or the whole request, is over the limit of this place. The limit depends on the server boosts, for interactions it is in `attachment_size_limit`.",
+   "fix": [
+    "Compress the file or upload it somewhere else and send a link."
+   ],
+   "skill": "discord-slash-commands"
+  },
+  {
+   "id": "bulk-delete-old",
+   "title": "Messages older than 2 weeks cannot be deleted in bulk",
+   "codes": [
+    50034,
+    50016
+   ],
+   "cause": "Bulk delete works for 2 to 100 messages that are younger than 2 weeks.",
+   "fix": [
+    "discord.js: `channel.bulkDelete(n, true)` skips old messages.",
+    "Delete older messages one by one and slowly."
+   ],
+   "skill": "discord-permissions"
+  },
+  {
+   "id": "not-your-message",
+   "title": "The bot can only edit its own messages",
+   "codes": [
+    50005
+   ],
+   "cause": "The message was written by somebody else, or by a webhook.",
+   "fix": [
+    "Send a new message, or edit the one the bot sent. To delete other people's messages the bot needs MANAGE_MESSAGES."
+   ],
+   "skill": "discord-permissions"
+  },
+  {
+   "id": "wrong-channel-type",
+   "title": "This does not work in this kind of channel",
+   "codes": [
+    50008,
+    50024,
+    50003
+   ],
+   "cause": "For example a message in a category, or a thread in a direct message.",
+   "fix": [
+    "Check the channel type before the call. discord.js: `channel.isSendable()`, discord.py: `isinstance(channel, discord.abc.Messageable)`."
+   ],
+   "skill": "discord-bot-setup"
+  },
+  {
+   "id": "reply-needs-history",
+   "title": "Replying needs Read Message History",
+   "codes": [
+    160002
+   ],
+   "cause": "A message with a reference needs the READ_MESSAGE_HISTORY permission in that channel.",
+   "fix": [
+    "Give the bot Read Message History, or send a normal message."
+   ],
+   "skill": "discord-permissions"
+  },
+  {
+   "id": "two-factor",
+   "title": "The bot owner needs two factor login",
+   "codes": [
+    60003
+   ],
+   "cause": "This server requires 2FA for moderators. Then the account that owns the bot must have it too.",
+   "fix": [
+    "Turn on 2FA for the Discord account that owns the application."
+   ],
+   "skill": "discord-permissions"
+  },
+  {
+   "id": "automod",
+   "title": "AutoMod blocked the message",
+   "codes": [
+    200000,
+    200001,
+    240000
+   ],
+   "cause": "A rule of this server refused the text.",
+   "fix": [
+    "Change the text, or ask the server admins to exempt the bot's role in the AutoMod rule."
+   ],
+   "skill": "discord-permissions"
+  },
+  {
+   "id": "bad-token",
+   "title": "The token is wrong or was reset",
+   "codes": [
+    50014,
+    40001
+   ],
+   "gateway": [
+    4004
+   ],
+   "http": [
+    401
+   ],
+   "match": [
+    "\\bTokenInvalid\\b",
+    "\\bLoginFailure\\b",
+    "Improper token has been passed",
+    "401: Unauthorized",
+    "expected token to be a str, received NoneType"
+   ],
+   "cause": "Discord does not know this token. It was reset, copied from the wrong field (client secret or public key instead of the bot token), or the variable is empty or has quotes or spaces around it.",
+   "fix": [
+    "Reset the token on the Bot page of the Developer Portal and put the new one in `.env`.",
+    "Print only its length to check that it is loaded, never the token itself.",
+    "If the token was ever in a public place Discord resets it by itself. Then you get an email."
+   ],
+   "skill": "discord-bot-setup"
+  },
+  {
+   "id": "privileged-intent",
+   "title": "A privileged intent is not turned on in the Developer Portal",
+   "gateway": [
+    4014
+   ],
+   "match": [
+    "Used disallowed intents",
+    "\\bDisallowedIntents\\b",
+    "\\bPrivilegedIntentsRequired\\b",
+    "Privileged intent provided is not enabled"
+   ],
+   "cause": "The code asks for GUILD_MEMBERS, GUILD_PRESENCES or MESSAGE_CONTENT, but the switch is off for this application.",
+   "fix": [
+    "Developer Portal > your app > Bot > Privileged Gateway Intents: turn on exactly what the code asks for, then start the bot again.",
+    "Or remove the intent. Slash commands, buttons and modals need none of the three.",
+    "Apps with 10,000 users or more need an approval from Discord for these intents."
+   ],
+   "skill": "discord-bot-setup"
+  },
+  {
+   "id": "bad-intents",
+   "title": "The intents value is not valid",
+   "gateway": [
+    4013
+   ],
+   "match": [
+    "Used invalid intents",
+    "\\bInvalidIntents\\b"
+   ],
+   "cause": "The number contains a bit that does not exist, often from adding intents with `+` twice instead of combining them.",
+   "fix": [
+    "discord.js: pass a list, `intents: [GatewayIntentBits.Guilds, ...]`.",
+    "discord.py: use `discord.Intents(...)` and set the attributes."
+   ],
+   "skill": "discord-bot-setup"
+  },
+  {
+   "id": "no-intents",
+   "title": "The client was created without intents",
+   "match": [
+    "\\bClientMissingIntents\\b",
+    "missing 1 required keyword-only argument: 'intents'"
+   ],
+   "cause": "Both libraries want you to say which events the bot needs.",
+   "fix": [
+    "discord.js: `new Client({ intents: [GatewayIntentBits.Guilds] })`.",
+    "discord.py: `discord.Client(intents=discord.Intents.default())`."
+   ],
+   "skill": "discord-bot-setup"
+  },
+  {
+   "id": "message-content-missing",
+   "title": "The bot does not see the text of messages",
+   "match": [
+    "Privileged message content intent is missing"
+   ],
+   "cause": "Without the MESSAGE_CONTENT intent, messages arrive with empty text, so prefix commands never match.",
+   "fix": [
+    "Turn on Message Content in the Developer Portal and in the code (`intents.message_content = True`, `GatewayIntentBits.MessageContent`).",
+    "Better: use slash commands, they need no privileged intent."
+   ],
+   "skill": "discord-bot-setup"
+  },
+  {
+   "id": "sharding",
+   "title": "The bot is in too many servers for one connection",
+   "gateway": [
+    4010,
+    4011
+   ],
+   "match": [
+    "\\bShardingRequired\\b",
+    "\\bShardingInvalid\\b"
+   ],
+   "cause": "One gateway connection may hold 2,500 servers. The shard numbers do not fit, or sharding is needed.",
+   "fix": [
+    "discord.js: start the bot through `ShardingManager` with `totalShards: 'auto'`.",
+    "discord.py: use `AutoShardedBot` or `AutoShardedClient`."
+   ],
+   "skill": "discord-bot-hosting"
+  },
+  {
+   "id": "gateway-reconnect",
+   "title": "The gateway connection was closed, the library connects again",
+   "gateway": [
+    4000,
+    4001,
+    4002,
+    4003,
+    4005,
+    4007,
+    4008,
+    4009
+   ],
+   "cause": "Discord closes connections now and then. One line now and then is normal. If it repeats every few seconds something blocks the event loop or the bot sends too much.",
+   "fix": [
+    "Nothing to do if the bot comes back.",
+    "If it repeats: look for blocking calls, and for code that sends presence updates in a loop (the limit is 120 gateway events per 60 seconds)."
+   ],
+   "skill": "discord-bot-hosting"
+  },
+  {
+   "id": "event-loop-blocked",
+   "title": "Something blocks the event loop",
+   "match": [
+    "heartbeat blocked for more than"
+   ],
+   "cause": "While one slow call runs, the bot cannot answer anybody and cannot send its heartbeat. Discord then drops the connection and interactions fail with 10062.",
+   "fix": [
+    "Replace `requests` with `aiohttp`, `time.sleep` with `asyncio.sleep`.",
+    "Put heavy work in `await asyncio.to_thread(function, ...)`.",
+    "The traceback under the warning shows where the loop was stuck."
+   ],
+   "skill": "discord-slash-commands"
+  },
+  {
+   "id": "rate-limited",
+   "title": "The bot sends too many requests",
+   "codes": [
+    20028,
+    40062,
+    20016,
+    20022
+   ],
+   "http": [
+    429
+   ],
+   "match": [
+    "We are being rate limited",
+    "Global rate limit has been hit",
+    "429 Too Many Requests",
+    "\\bRateLimitError\\b",
+    "You are being rate limited"
+   ],
+   "cause": "Discord has a limit for each route and 50 requests per second in total. Both libraries wait by themselves, so a message now and then is harmless.",
+   "fix": [
+    "Do less: edit one message instead of many, load lists once and keep them, no loops over all members or channels.",
+    "Do not register commands at every start.",
+    "Never retry by hand without waiting for `retry_after`."
+   ],
+   "skill": "discord-bot-hosting"
+  },
+  {
+   "id": "cloudflare-ban",
+   "title": "This address is blocked for a while",
+   "codes": [
+    40333
+   ],
+   "match": [
+    "error code: 1015",
+    "being blocked from accessing our API",
+    "Cloudflare.{0,40}(?:ban|block)"
+   ],
+   "cause": "More than 10,000 refused requests (401, 403 or 429) within 10 minutes lead to a block of the whole IP address. On shared hosts it can be somebody else's bot.",
+   "fix": [
+    "Stop the bot. Restarting it in a loop makes it longer.",
+    "Find the request that fails again and again and fix it, usually a wrong token or a missing permission in a loop.",
+    "On a shared host ask for another address or move."
+   ],
+   "skill": "discord-bot-hosting"
+  },
+  {
+   "id": "discord-down",
+   "title": "Discord itself has a problem",
+   "codes": [
+    130000,
+    40006
+   ],
+   "http": [
+    500,
+    502,
+    503,
+    504
+   ],
+   "match": [
+    "\\bDiscordServerError\\b"
+   ],
+   "cause": "A 5xx answer is an error on their side.",
+   "fix": [
+    "Look at https://discordstatus.com, wait and try again. The libraries retry a few times."
+   ],
+   "skill": "discord-bot-hosting"
+  },
+  {
+   "id": "network",
+   "title": "The bot cannot reach Discord",
+   "match": [
+    "(?:ENOTFOUND|EAI_AGAIN|ECONNREFUSED|ETIMEDOUT|ECONNRESET).{0,80}discord",
+    "UND_ERR_CONNECT_TIMEOUT",
+    "Cannot connect to host discord",
+    "ConnectTimeoutError"
+   ],
+   "cause": "The name discord.com does not resolve or the connection times out: no internet, a firewall, a proxy, or a container without DNS.",
+   "fix": [
+    "Test from the same place the bot runs in: `curl -sS https://discord.com/api/v10/gateway`.",
+    "In Docker check the network and DNS of the container."
+   ],
+   "skill": "discord-bot-hosting"
+  },
+  {
+   "id": "certificate",
+   "title": "Python does not find the root certificates",
+   "match": [
+    "CERTIFICATE_VERIFY_FAILED"
+   ],
+   "cause": "Common on macOS with Python from python.org.",
+   "fix": [
+    "Run `Install Certificates.command` in the Python folder in Applications.",
+    "Do not turn off certificate checks."
+   ],
+   "skill": "discord-bot-setup"
+  },
+  {
+   "id": "command-not-found",
+   "title": "Discord knows this command, the running bot does not",
+   "match": [
+    "Application command '.+' not found",
+    "app_commands\\.errors\\.CommandNotFound"
+   ],
+   "cause": "The command was registered earlier, but the code that runs now has no handler for it: the cog was not loaded, the command was renamed, or an older copy is still registered as a global or a server command.",
+   "fix": [
+    "Load every extension in `setup_hook` before the tree is used.",
+    "Sync again after renaming or removing commands, once for the server and once globally if you used both."
+   ],
+   "skill": "discord-slash-commands"
+  },
+  {
+   "id": "prefix-command-not-found",
+   "title": "Somebody typed a prefix command that does not exist",
+   "match": [
+    "ext\\.commands\\.errors\\.CommandNotFound"
+   ],
+   "cause": "Harmless. It also happens when people write the prefix by accident.",
+   "fix": [
+    "Ignore it in `on_command_error`: `if isinstance(error, commands.CommandNotFound): return`."
+   ],
+   "skill": "discord-slash-commands"
+  },
+  {
+   "id": "signature-mismatch",
+   "title": "The registered command and the code differ",
+   "match": [
+    "\\bCommandSignatureMismatch\\b",
+    "The signature for command .+ is different from the one provided by Discord"
+   ],
+   "cause": "Options were changed in the code but the command was not registered again.",
+   "fix": [
+    "Sync again (`python bot.py deploy` in our template)."
+   ],
+   "skill": "discord-slash-commands"
+  },
+  {
+   "id": "command-registered-twice",
+   "title": "Two commands have the same name",
+   "match": [
+    "\\bCommandAlreadyRegistered\\b",
+    "\\bCommandRegistrationError\\b",
+    "\\bExtensionAlreadyLoaded\\b"
+   ],
+   "cause": "The same cog is loaded twice or two functions use one name.",
+   "fix": [
+    "Load each extension once, in `setup_hook`, not in `on_ready` (it can run many times)."
+   ],
+   "skill": "discord-slash-commands"
+  },
+  {
+   "id": "user-missing-permissions",
+   "title": "The user may not run this command",
+   "match": [
+    "You are missing .+ permission\\(s\\) to run this command"
+   ],
+   "cause": "This is your own check (`has_permissions`) doing its job, it is not an error of the bot.",
+   "fix": [
+    "Catch it and tell the user.",
+    "Hide the command from them with `default_member_permissions`."
+   ],
+   "skill": "discord-permissions"
+  },
+  {
+   "id": "bot-check-permissions",
+   "title": "The bot lacks a permission that the command asks for",
+   "match": [
+    "Bot requires .+ permission\\(s\\) to run this command"
+   ],
+   "cause": "The check `bot_has_permissions` stopped the command.",
+   "fix": [
+    "Give the permission to the bot's role, see `permissions.py why`."
+   ],
+   "skill": "discord-permissions"
+  },
+  {
+   "id": "extension-setup",
+   "title": "The cog file does not load",
+   "match": [
+    "has no 'setup' function",
+    "\\bNoEntryPointError\\b",
+    "coroutine 'BotBase\\.(?:load_extension|add_cog)' was never awaited",
+    "coroutine 'Bot\\.(?:load_extension|add_cog)' was never awaited"
+   ],
+   "cause": "discord.py 2 needs `async def setup(bot)` in every extension, and you have to `await bot.load_extension(...)`.",
+   "fix": [
+    "Add `async def setup(bot): await bot.add_cog(MyCog(bot))` to the end of the file.",
+    "Load extensions in `setup_hook` with `await`."
+   ],
+   "skill": "discord-bot-setup"
+  },
+  {
+   "id": "extension-failed",
+   "title": "The cog crashed while it was loaded",
+   "match": [
+    "\\bExtensionFailed\\b",
+    "\\bExtensionNotFound\\b"
+   ],
+   "cause": "The real error is the one above or after this line.",
+   "fix": [
+    "Read the first exception in the traceback.",
+    "For ExtensionNotFound: the name is the import path, `cogs.ping`, not `cogs/ping.py`."
+   ],
+   "skill": "discord-bot-setup"
+  },
+  {
+   "id": "not-awaited",
+   "title": "A call was not awaited",
+   "match": [
+    "coroutine '.+' was never awaited"
+   ],
+   "cause": "The function returned a coroutine and nobody ran it, so nothing happened.",
+   "fix": [
+    "Put `await` in front of the call that the warning names."
+   ],
+   "skill": "discord-bot-setup"
+  },
+  {
+   "id": "name-shadow",
+   "title": "A file of yours hides the library",
+   "match": [
+    "module 'discord' has no attribute '(?:Client|Intents|Bot|ext|Object|Interaction|app_commands|ui)'",
+    "partially initialized module 'discord'",
+    "No module named 'discord\\.ext'; 'discord' is not a package"
+   ],
+   "cause": "A file or folder named `discord.py` or `discord` in the project is imported instead of the library. The same message appears when both `discord` and another fork are installed.",
+   "fix": [
+    "Rename your file (for example to `bot.py`) and delete `__pycache__`.",
+    "Install only one library: `pip uninstall discord discord.py py-cord nextcord`, then `pip install discord.py`."
+   ],
+   "skill": "discord-bot-setup"
+  },
+  {
+   "id": "not-installed",
+   "title": "The library is not installed for this interpreter",
+   "match": [
+    "ModuleNotFoundError: No module named '(?:discord|dotenv|nacl|davey|audioop)'",
+    "Cannot find (?:module|package) '(?:discord\\.js|@discordjs/[a-z-]+|dotenv|@snazzah/davey)'"
+   ],
+   "cause": "The bot runs with another Python or in another folder than the one you installed into.",
+   "fix": [
+    "Python: `python3 -m pip install -r requirements.txt` with the same `python3` that starts the bot, best in a virtual environment.",
+    "Node.js: `npm install` in the folder with `package.json`."
+   ],
+   "skill": "discord-bot-setup"
+  },
+  {
+   "id": "esm-cjs",
+   "title": "import and require are mixed up",
+   "match": [
+    "Cannot use import statement outside a module",
+    "require is not defined in ES module scope"
+   ],
+   "cause": "`import` needs an ES module project, `require` a CommonJS one.",
+   "fix": [
+    "Add `\"type\": \"module\"` to `package.json` to use `import` (our template does).",
+    "Or write `const { Client } = require('discord.js')`."
+   ],
+   "skill": "discord-bot-setup"
+  },
+  {
+   "id": "old-node",
+   "title": "Node.js is too old",
+   "match": [
+    "SyntaxError: Unexpected token '(?:\\?\\?=|\\?\\.|\\|\\|=|\\.)'",
+    "ReferenceError: (?:ReadableStream|File|Blob|fetch) is not defined",
+    "EBADENGINE.{0,200}discord",
+    "No such built-in module: node:"
+   ],
+   "cause": "discord.js 14 needs Node.js 18, `@discordjs/voice` 0.19 needs 22.12.",
+   "fix": [
+    "Install the current LTS version and check with `node --version`. Hosts often run an older one than your computer."
+   ],
+   "skill": "discord-bot-setup"
+  },
+  {
+   "id": "old-tutorial",
+   "title": "The code is written for an old discord.js",
+   "match": [
+    "(?:MessageEmbed|MessageButton|MessageActionRow|MessageSelectMenu|MessageAttachment|Modal) is not a constructor",
+    "reading 'FLAGS'"
+   ],
+   "cause": "Names changed in version 14: `MessageEmbed` is now `EmbedBuilder`, `Intents.FLAGS` is `GatewayIntentBits`, `MessageButton` is `ButtonBuilder`, the types are enums.",
+   "fix": [
+    "Follow the v14 update guide on https://discordjs.guide.",
+    "Do not go back to v13, it uses an API version that is going away."
+   ],
+   "skill": "discord-bot-setup"
+  },
+  {
+   "id": "ephemeral-option",
+   "title": "The ephemeral option is old",
+   "match": [
+    "Supplying \\\"ephemeral\\\" for interaction response options is deprecated"
+   ],
+   "cause": "It still works in discord.js 14 but prints a warning and goes away in 15.",
+   "fix": [
+    "`{ content, flags: MessageFlags.Ephemeral }` instead of `ephemeral: true`."
+   ],
+   "skill": "discord-slash-commands"
+  },
+  {
+   "id": "fetch-reply",
+   "title": "The fetchReply option is old",
+   "match": [
+    "Supplying \\\"fetchReply\\\" for interaction response options is deprecated"
+   ],
+   "cause": "It still works in discord.js 14 but prints a warning and goes away in 15.",
+   "fix": [
+    "`const response = await interaction.reply({ ..., withResponse: true })`, then `response.resource.message`."
+   ],
+   "skill": "discord-slash-commands"
+  },
+  {
+   "id": "ready-renamed",
+   "title": "The ready event has a new name",
+   "match": [
+    "ready event has been renamed to clientReady"
+   ],
+   "cause": "It still works in discord.js 14 but prints a warning and goes away in 15.",
+   "fix": [
+    "Use `client.once(Events.ClientReady, ...)`, the name is `clientReady` now."
+   ],
+   "skill": "discord-bot-setup"
+  },
+  {
+   "id": "builder-validation",
+   "title": "A builder refused a value before anything was sent",
+   "match": [
+    "\\bCombinedError\\b",
+    "\\bExpectedConstraintError\\b",
+    "\\bExpectedValidationError\\b",
+    "\\bCombinedPropertyError\\b",
+    "at \\w+Builder\\.(?:set|add|toJSON)\\w*.*\\n?.*ValidationError"
+   ],
+   "cause": "The value is too long, empty or of the wrong type. The stack trace points to the `set...` call in your file.",
+   "fix": [
+    "Shorten or check the value, `check_payload.py` knows the limits.",
+    "If the text comes from users or an API, cut it: `text.slice(0, 256)`."
+   ],
+   "skill": "discord-components"
+  },
+  {
+   "id": "collector-timeout",
+   "title": "Nobody clicked in time",
+   "match": [
+    "\\bInteractionCollectorError\\b"
+   ],
+   "cause": "`awaitMessageComponent` rejects when its time is over. That is normal.",
+   "fix": [
+    "Catch it and disable the buttons.",
+    "For buttons that should work for days or after a restart use a global `interactionCreate` handler, not a collector."
+   ],
+   "skill": "discord-components"
+  },
+  {
+   "id": "members-timeout",
+   "title": "The member list did not arrive",
+   "match": [
+    "\\bGuildMembersTimeout\\b",
+    "Members didn't arrive in time"
+   ],
+   "cause": "`guild.members.fetch()` needs the GUILD_MEMBERS intent.",
+   "fix": [
+    "Turn on Server Members in the Developer Portal and in the code.",
+    "To get one member fetch by id, that needs no intent."
+   ],
+   "skill": "discord-bot-setup"
+  },
+  {
+   "id": "unhandled-error-event",
+   "title": "The bot process ended",
+   "match": [
+    "Unhandled 'error' event",
+    "triggerUncaughtException"
+   ],
+   "cause": "In Node.js an error in an async event handler that nobody catches stops the process.",
+   "fix": [
+    "Wrap the interaction handler in try/catch, see `src/index.js` in the template.",
+    "Add a restart policy on the server, but fix the cause first."
+   ],
+   "skill": "discord-bot-setup"
+  },
+  {
+   "id": "dave-required",
+   "title": "Voice needs end to end encryption now",
+   "voice": [
+    4017
+   ],
+   "match": [
+    "davey library needed in order to use voice",
+    "E2EE/DAVE protocol required",
+    "Cannot utilize the DAVE protocol"
+   ],
+   "cause": "Since March 2026 Discord only accepts voice connections with the DAVE protocol. Old library versions cannot join any more.",
+   "fix": [
+    "discord.js: `npm install @discordjs/voice@latest` (0.19 or newer), Node.js 22.12 or newer.",
+    "discord.py: `pip install -U \"discord.py[voice]\"` (2.7 or newer), it brings `davey`."
+   ],
+   "skill": "discord-voice"
+  },
+  {
+   "id": "voice-disconnected",
+   "title": "The voice connection was closed",
+   "voice": [
+    4014,
+    4006,
+    4009,
+    4015,
+    4021,
+    4022
+   ],
+   "match": [
+    "Disconnected from voice"
+   ],
+   "cause": "4014 on the voice connection means: the channel was deleted, the bot was moved or somebody disconnected it. It has nothing to do with intents.",
+   "fix": [
+    "Do not reconnect after 4014 unless the bot was only moved.",
+    "After 4006 or 4009 the session is over, connect again."
+   ],
+   "skill": "discord-voice"
+  },
+  {
+   "id": "voice-encryption",
+   "title": "No encryption package for voice",
+   "voice": [
+    4016
+   ],
+   "match": [
+    "PyNaCl library needed in order to use voice",
+    "no valid encryption package is installed"
+   ],
+   "cause": "The voice library needs a package for the audio encryption.",
+   "fix": [
+    "discord.js on Node.js 22.12 or newer: update `@discordjs/voice`, Node itself brings what it needs. Otherwise `npm install libsodium-wrappers`.",
+    "discord.py: `pip install \"discord.py[voice]\"`."
+   ],
+   "skill": "discord-voice"
+  },
+  {
+   "id": "ffmpeg",
+   "title": "FFmpeg is missing",
+   "match": [
+    "FFmpeg/avconv not found",
+    "ffmpeg(?:\\.exe)? was not found",
+    "spawn ffmpeg ENOENT",
+    "ffmpeg: command not found"
+   ],
+   "cause": "The program that decodes audio files is not installed or not on the PATH.",
+   "fix": [
+    "Debian and Ubuntu: `sudo apt install ffmpeg`. macOS: `brew install ffmpeg`. Windows: `winget install ffmpeg`, then open a new terminal.",
+    "In Docker add it to the image.",
+    "discord.js: `npm install ffmpeg-static` also works."
+   ],
+   "skill": "discord-voice"
+  },
+  {
+   "id": "opus",
+   "title": "The Opus library is missing",
+   "match": [
+    "\\bOpusNotLoaded\\b",
+    "Cannot find module '@discordjs/opus'"
+   ],
+   "cause": "Audio has to be encoded with Opus, and no encoder was found.",
+   "fix": [
+    "discord.py: install `libopus0` (Debian, Ubuntu) or `opus` (macOS). On Windows it comes with the library.",
+    "discord.js: `npm install @discordjs/opus` or `opusscript`."
+   ],
+   "skill": "discord-voice"
+  },
+  {
+   "id": "voice-timeout",
+   "title": "The voice connection was never ready",
+   "match": [
+    "AbortError: The operation was aborted[\\s\\S]{0,600}entersState",
+    "voice handshake.{0,40}timed? ?out",
+    "Timed out connecting to voice"
+   ],
+   "cause": "Most often UDP is blocked by a firewall or the host. The other reason is a missing GUILD_VOICE_STATES intent, or missing Connect permission.",
+   "fix": [
+    "Allow outgoing UDP. Many free hosts block it.",
+    "Add the GUILD_VOICE_STATES intent, voice does not work without it.",
+    "Check CONNECT and SPEAK with `permissions.py why`."
+   ],
+   "skill": "discord-voice"
+  }
+ ]
+}

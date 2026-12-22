@@ -1,5 +1,5 @@
 # discord.js bot. Copy to your project as "Dockerfile", keep .env out of the image with .dockerignore.
-FROM node:24-slim
+FROM node:26-slim
 ENV NODE_ENV=production
 WORKDIR /app
 COPY package.json package-lock.json* ./
